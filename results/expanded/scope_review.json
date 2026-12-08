@@ -1,0 +1,156 @@
+[
+  {
+    "candidate_id": "d5e6255f6333a2bbcaa7a53e",
+    "issue_url": "https://github.com/pablocpas/OpenCMR2/issues/37",
+    "human_valid": "yes",
+    "included": true,
+    "reason": null
+  },
+  {
+    "candidate_id": "d15b371ec00bb8b352866847",
+    "issue_url": "https://github.com/pablocpas/OpenCMR2/issues/40",
+    "human_valid": "yes",
+    "included": true,
+    "reason": null
+  },
+  {
+    "candidate_id": "a858096d98a5f1f55cb5ada2",
+    "issue_url": "https://github.com/pablocpas/OpenCMR2/issues/40",
+    "human_valid": "yes",
+    "included": false,
+    "reason": "Fix confirmation, comment says working perfect"
+  },
+  {
+    "candidate_id": "560abb58be32350291ffae64",
+    "issue_url": "https://github.com/diasurgical/DevilutionX/issues/8838",
+    "human_valid": "uncertain",
+    "included": false,
+    "reason": "Human decision uncertain: rather a feature implamantation for old device ruther then a bug or an issue "
+  },
+  {
+    "candidate_id": "a11ee1d793ab0a8ddc80a985",
+    "issue_url": "https://github.com/ihhub/fheroes2/issues/11063",
+    "human_valid": "yes",
+    "included": false,
+    "reason": "Original proprietary game shown for expected-behavior comparison"
+  },
+  {
+    "candidate_id": "73af2758dc2a0de1bc5c1599",
+    "issue_url": "https://github.com/NetHack/NetHack/issues/1747",
+    "human_valid": "yes",
+    "included": true,
+    "reason": null
+  },
+  {
+    "candidate_id": "87b107a91be494a11bca481c",
+    "issue_url": "https://github.com/OpenRA/OpenRA/issues/22494",
+    "human_valid": "uncertain",
+    "included": false,
+    "reason": "Human decision uncertain: ruther the blender probrem then a game bug"
+  },
+  {
+    "candidate_id": "05e2ee157d90a65d7965e49f",
+    "issue_url": "https://github.com/Anuken/Mindustry/issues/12845",
+    "human_valid": "yes",
+    "included": true,
+    "reason": null
+  },
+  {
+    "candidate_id": "f0ef17c9c525e05dd666d91d",
+    "issue_url": "https://github.com/Anuken/Mindustry/issues/12872",
+    "human_valid": "yes",
+    "included": false,
+    "reason": "curl: (22) The requested URL returned error: 404"
+  },
+  {
+    "candidate_id": "b3debd198e397b3ab3d509f3",
+    "issue_url": "https://github.com/Anuken/Mindustry/issues/12872",
+    "human_valid": "yes",
+    "included": true,
+    "reason": null
+  },
+  {
+    "candidate_id": "750b1eb80e2b775ac981115c",
+    "issue_url": "https://github.com/Anuken/Mindustry/issues/12872",
+    "human_valid": "yes",
+    "included": true,
+    "reason": null
+  },
+  {
+    "candidate_id": "3569d4273a62eea8005d2e52",
+    "issue_url": "https://github.com/FreezingMoon/AncientBeast/issues/2690",
+    "human_valid": "yes",
+    "included": true,
+    "reason": null
+  },
+  {
+    "candidate_id": "4fcf3391098a6ea8c8cb4c67",
+    "issue_url": "https://github.com/FreezingMoon/AncientBeast/issues/2716",
+    "human_valid": "yes",
+    "included": true,
+    "reason": null
+  },
+  {
+    "candidate_id": "08b666e40765832783ecd008",
+    "issue_url": "https://github.com/ihhub/fheroes2/issues/11143",
+    "human_valid": "yes",
+    "included": false,
+    "reason": "Feature proposal demo of working build"
+  },
+  {
+    "candidate_id": "5228792c13caf4e4b7ec1e73",
+    "issue_url": "https://github.com/NetHack/NetHack/issues/1742",
+    "human_valid": "yes",
+    "included": true,
+    "reason": null
+  },
+  {
+    "candidate_id": "634c3ef188e57ca1dbc50359",
+    "issue_url": "https://github.com/OpenRA/OpenRA/issues/22702",
+    "human_valid": "yes",
+    "included": true,
+    "reason": null
+  },
+  {
+    "candidate_id": "503aad8c1bbfd37146439a3d",
+    "issue_url": "https://github.com/pablocpas/OpenCMR2/issues/43",
+    "human_valid": "yes",
+    "included": false,
+    "reason": "Fix confirmation, tested working multiplayer"
+  },
+  {
+    "candidate_id": "bfb4b2590667ab8dc9b346e5",
+    "issue_url": "https://github.com/pablocpas/OpenCMR2/issues/49",
+    "human_valid": "yes",
+    "included": true,
+    "reason": null
+  },
+  {
+    "candidate_id": "5485a0df94598460680ffd68",
+    "issue_url": "https://github.com/Sesu8642/FeudalTactics/issues/103",
+    "human_valid": "yes",
+    "included": true,
+    "reason": null
+  },
+  {
+    "candidate_id": "af4519607287a9e04b02db32",
+    "issue_url": "https://github.com/Sesu8642/FeudalTactics/issues/108",
+    "human_valid": "yes",
+    "included": true,
+    "reason": null
+  },
+  {
+    "candidate_id": "262147560c97e12294a9b933",
+    "issue_url": "https://github.com/sumn2u/baghchal/issues/16",
+    "human_valid": "yes",
+    "included": true,
+    "reason": null
+  },
+  {
+    "candidate_id": "bc133c9ac438f46e35d9a7a0",
+    "issue_url": "https://github.com/thomaspark/flexboxfroggy/issues/288",
+    "human_valid": "yes",
+    "included": true,
+    "reason": null
+  }
+]

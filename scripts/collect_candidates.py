@@ -265,6 +265,19 @@ def discover(client, state, args, checkpoint):
         checkpoint()
 
 
+def unavailable_search_repository(error):
+    """GitHub Search rejects a stale or inaccessible repo qualifier with HTTP 422."""
+    if error.code != 422:
+        return False
+    try:
+        details = json.load(error).get('errors', [])
+    except (ValueError, AttributeError):
+        return False
+    return any(isinstance(item, dict) and item.get('resource') == 'Search'
+               and 'repositories cannot be searched' in item.get('message', '')
+               for item in details)
+
+
 def scan_repository(client, state, record, args, probe, checkpoint):
     repository = record['repository']
     prefix = repository.lower() + '#'
@@ -491,7 +504,7 @@ def main(argv=None):
                 try:
                     scan_repository(client, state, record, args, probe, checkpoint)
                 except HTTPError as error:
-                    if error.code in (404, 410, 451, 403):
+                    if error.code in (404, 410, 451, 403) or (args.issue_search and unavailable_search_repository(error)):
                         record['scan_status'], record['error'] = 'error', f'HTTP {error.code}'
                         checkpoint()
                         logging.warning('%s: %s', record['repository'], record['error'])

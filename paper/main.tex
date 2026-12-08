@@ -1,120 +1,117 @@
-\documentclass[journal,a4paper,onecolumn]{IEEEtran}
+\documentclass[conference,a4paper]{IEEEtran}
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
 \usepackage{amsmath}
-\usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{hyperref}
-\hypersetup{colorlinks=true,urlcolor=blue,citecolor=black,
-pdftitle={From Bug Reports to Gameplay Videos: Evaluating CLIP-Based Retrieval in Open-Source Game Repositories},pdfauthor={Ivan Demchenko}}
+\hypersetup{hidelinks,pdftitle={From Bug Reports to Gameplay Videos: Evaluating CLIP-Based Retrieval in Open-Source Game Repositories},pdfauthor={Ivan Demchenko}}
 \begin{document}
-\addtocounter{page}{1}
 \title{From Bug Reports to Gameplay Videos: Evaluating CLIP-Based Retrieval in Open-Source Game Repositories}
-\author{Ivan~DEMCHENKO\\Faculty of Electrical Engineering and Informatics, Technical University of Ko\v{s}ice, Slovakia}
+\author{\IEEEauthorblockN{Ivan Demchenko}\IEEEauthorblockA{Faculty of Electrical Engineering and Informatics\\Technical University of Ko\v{s}ice, Slovakia}}
 \maketitle
 \begin{abstract}
-\textbf{\textit{Abstract}}~\textendash~
-Gameplay recordings attached to bug reports provide a potential testbed for retrieving visual evidence from a textual description. This study investigates a CLIP-based approach to retrieving the recording associated with a real game bug report, the effect of textual representations, and differences between categories of visual bugs. This working paper presents the collection pipeline, an initial candidate pool, a manual review protocol, and a planned retrieval evaluation. A bounded pilot processed 60 issues and 273 comments from six repositories and produced 67 candidate issue--video pairs. Of these, 51 have filename, hosting, or HTTP metadata evidence of video content; this evidence does not establish gameplay or correspondence with a bug. Manual validation and CLIP experiments are pending. Consequently, this version reports collection observations and an evaluation protocol, without claiming retrieval performance.
+We evaluate whether pretrained CLIP can retrieve gameplay recordings from real bug reports. One reviewer assessed 52 issue--video pairs. After source-context and media checks, the dataset contains 42 associations, 41 distinct recordings, and 37 issues from 13 repositories. CLIP ViT-B/32 compares three report representations with frames sampled once per second. Global Recall@5 is .527 for titles, .622 for cleaned descriptions, and .608 for structured descriptions. An exploratory complete-text chunking condition reaches .689 with cleaned descriptions. The small, uneven category groups and correlated reports limit generalization. These results establish an exploratory baseline for retrieving visual evidence of game faults.
+
 \end{abstract}
 \begin{IEEEkeywords}
-\textbf{\textit{Keywords}}~\textendash~
-Bug reports, CLIP, gameplay video retrieval, mining software repositories
+bug reports, gameplay video, CLIP, information retrieval, repository mining
 \end{IEEEkeywords}
 
 \section{Introduction}
-A textual report can describe an object disappearing, an animation behaving unexpectedly, or a character passing through geometry. A recording can provide observable evidence of the reported symptom. Retrieving such recordings from text could help developers locate visual examples, but successful matching requires more than recognizing which game a recording depicts.
+A Wesnoth player reported that a unit disappeared during its attack animation and attached a recording.\footnote{\url{https://github.com/wesnoth/wesnoth/issues/6960}} For a developer searching earlier reports, a similar-looking battle scene is useful only if it illustrates the relevant symptom. We ask how far the words in a report can guide that search.
 
-CLIP learns representations of images and natural language from paired training data~\cite{radford2021}. It offers a starting point for comparing a bug description to sampled video frames. Its image-based representation does not by itself establish the temporal or causal relationship described by a report. This study evaluates a fixed pretrained approach on recordings associated with actual issues rather than assuming that general image--text alignment transfers to bug understanding.
-
-The intended contributions are a reproducible collection and review process, a manually reviewed set of issue--recording associations, and an empirical comparison organized around three research questions. Only the collection stage and supporting review workflow have been implemented at this point. The final article will replace the planned evaluation with the executed configuration and measured results.
+CLIP learns joint image--text representations from paired training data~\cite{radford2021}. We use its frozen encoders to compare reports with video frames. Gameplay faults can involve small changes and actions unfolding over time, which individual frames may miss. We contribute a collection workflow, a reviewed dataset, and a comparison of three report representations across games and within repositories.
 
 \section{Background and Related Work}
-CLIP uses paired image--text supervision to learn transferable visual representations~\cite{radford2021}. Our planned use is a frozen baseline: a report is encoded as text and a recording is represented using sampled frames. Fine-tuning on the collected reports is outside the initial experiment.
 
-Tango combines visual and textual information for duplicate video-based bug report detection~\cite{cooper2021}. Janus further studies semantic GUI scenes and video alignment for that task~\cite{yan2024}. These works establish relevant approaches to managing video reports, but their duplicate-video setting differs from the present query: a real textual game bug report is used to retrieve its associated gameplay recording. Their reported results must not be transferred to this dataset or treated as results of our method. The current related-work section is an initial selection, not an exhaustive literature review.
+
+Tango combines visual and textual information to detect duplicate video-based bug reports~\cite{cooper2021}. Yan et al. study semantic GUI scenes and video alignment for duplicate-report detection~\cite{yan2024}. These studies motivate the use of visual evidence in software maintenance. Our task starts with a textual game issue and retrieves its associated recording from a candidate pool. This setting introduces gameplay scenes, diverse visual styles, and symptoms occupying only a small part of a recording.
 
 \section{Research Questions}
-The questions approved for the study are retained verbatim:
 \begin{description}
-\item[RQ1:] How accurately can a CLIP-based approach retrieve the correct gameplay video using the text of a real bug report?
-\item[RQ2:] How does the textual representation of a bug report affect retrieval performance?
-\item[RQ3:] How does retrieval performance vary across different categories of visual game bugs?
+\item[RQ1] How accurately can a CLIP-based approach retrieve the correct gameplay video using the text of a real bug report?
+\item[RQ2] How does the textual representation of a bug report affect retrieval performance?
+\item[RQ3] How does retrieval performance vary across different categories of visual game bugs?
 \end{description}
 
-RQ1 requires verified issue--video associations and a defined retrieval pool. RQ2 requires paired comparisons of textual variants with the same visual representations and pool. RQ3 additionally requires bug categories assigned independently of retrieval results. Collection counts alone answer none of these questions.
+\section{Method}
+\subsection{Collection and Review}
+The Python collector discovers repositories through GitHub topics, keywords, curated directories, and supplied lists. It examines paginated issue bodies and comments, excluding pull requests. Labels and keywords identify possible bugs. URL patterns, Markdown/HTML context, filenames, and HTTP metadata identify media. Scores prioritize review, while cached responses, checkpoints, and exclusion reasons preserve provenance. Files are deduplicated by SHA-256.
 
-\section{Data Collection and Manual Validation}
-\subsection{Repository and Issue Discovery}
-The Python collector supports manually specified repositories and discovery through GitHub topics, keywords, and curated repository directories. Metadata filters retain potential study repositories and record exclusion reasons. Software-license and scope indicators are provisional: a game topic or detected license does not establish final eligibility. Engines, editors, server implementations, and game interfaces require an explicit scope decision.
+One reviewer assessed accessibility, gameplay or game-interface content, and correspondence with the described bug in two rounds. Of 52 pairs, 47 were marked yes and five uncertain. Source-context checks excluded four accepted pairs showing original-game comparison, a proposed feature, or repaired behavior. One further accepted attachment returned HTTP 404. Original decisions and separate exclusions are retained.
 
-For each selected repository, the collector can traverse open and closed issues and their comments using paginated API requests. Pull requests are excluded. An optional issue-search suffix targets historical media mentions; those searches are selective and subject to GitHub Search limits. The pilot used \texttt{mp4 in:body,comments} and a limit of ten matching issues per repository, so it is neither an exhaustive traversal nor a random sample of reports.
+The final dataset has 42 associations, 41 files, and 37 issue queries (Table~\ref{tab:data}). Two OpenCMR2 reports share one recording, which remains relevant to both queries. OpenRCT2 and Wesnoth contribute 19 recordings. Scope includes menus, an educational browser game, text-based NetHack gameplay and wizard-mode reproduction, and AzerothCore gameplay using a proprietary client.
 
-Media detection uses link patterns, Markdown filenames, HTML video elements, and unauthenticated HEAD metadata checks. Unknown opaque attachments remain uncertain. Explicit images and documents are excluded from the video candidate pool but retained for auditing. No media content was downloaded or watched by the automatic collector. Checkpoints and a SQLite issue store support interrupted runs; the original outputs are retained as snapshots.
+\begin{table}[t]\centering
+\caption{Evaluated subset after source and media checks.}\label{tab:data}
+\begin{tabular}{lrr}\toprule Repository & Issues & Unique videos\\\midrule
+OpenRCT2 & 10 & 12\\ Wesnoth & 6 & 7\\ Cataclysm-DDA & 3 & 3\\ AzerothCore & 2 & 3\\ Mindustry & 2 & 3\\ Ancient Beast & 2 & 2\\ NetHack & 2 & 2\\ OpenCMR2 & 3 & 2\\ osu! & 2 & 2\\ Feudal Tactics & 2 & 2\\ OpenRA & 1 & 1\\ Baghchal & 1 & 1\\ Flexbox Froggy & 1 & 1\\\midrule Total & 37 & 41\\\bottomrule
+\end{tabular}\end{table}
 
-\subsection{Review Units and Decisions}
-The repository is the unit for software-scope and license verification. A pair is identified by repository, issue number, and exact video URL. Repeated references to the same URL in an issue and its comments are combined while preserving source occurrences. Different recordings in one issue remain separate pairs.
+\subsection{Representations}
+We use frozen OpenAI CLIP ViT-B/32 through OpenCLIP 4.2.2 with QuickGELU, PyTorch 2.15.0+cpu, and torchvision 0.29.2+cpu. Model weights and image embeddings are shared across text conditions.
 
-The reviewer records two repository decisions: whether it is a playable open-source game within the study scope and whether its software license has been verified. For each pair, the reviewer records whether the recording is accessible, contains gameplay, accompanies an actual bug description, and demonstrates the described symptom. Each decision can be yes, no, or uncertain; blank means unreviewed. A final yes decision is eligible for export only when all six prerequisite decisions are yes and a visual-bug category is assigned. An initial imported yes from an older CSV does not fill prerequisite decisions automatically.
+The final 41 recordings contribute 4,880 sampled frames. Frames are sampled at integer-second timestamps, including time zero. Image preprocessing follows the selected model. Let $f_{vt}$ be the normalized embedding of frame $t$ in video $v$, and $e_q$ the normalized query embedding. The video score is
+\begin{equation}s(q,v)=\max_t e_q^\top f_{vt}.\end{equation}
+Videos are ranked by descending score with a stable file-identifier tie break. This aggregation can recover a short visible symptom but favors recordings with more opportunities for a large score.
 
-Descriptions of menus, tools, or server behavior without visible gameplay are excluded under the initial scope. A HUD fault visible during gameplay can be included. Correspondence means that the observable symptom matches the description; it is not proof that the root cause has been reproduced. Review notes record evidence, exclusion reasons, and unresolved uncertainty. A second reviewer should independently assess a subset if available; otherwise the single-reviewer limitation must be stated.
+The text conditions are the title alone, title plus cleaned body, and title plus structured problem, reproduction, expected-behavior, and actual-behavior sections. Cleaning deterministically removes attachment links and template noise. Missing sections remain absent. Ten reports lack all four recognized section types, so their structured representation contains only the title. Additional-context and triage sections are omitted under the fixed cleanup policy, which may remove useful information. Text is truncated to CLIP's 77-token context. The cleaned and structured variants exceed the context limit for 25 and 19 of the 37 queries, respectively. All title-only queries fit.
 
-\subsection{Persistent Review Ledger}
-An Excel ledger is the authority for the expanded manual review. Synchronization appends unseen pairs and repositories, retaining earlier entries even if a later collection run omits them. Existing values, row order, and user-added review columns are preserved within the supported plain-workbook format. Backups, exclusive synchronization locks, source-change checks, and atomic replacement reduce the risk of losing reviews. The workbook should be closed while synchronizing. The collector's legacy CSV review fields remain a compatibility workflow, separate from this ledger.
+An exploratory follow-up splits complete text into disjoint windows of at most 75 content tokens plus start/end tokens, then takes maximum similarity across chunks and frames. This comparison was introduced after the initial pilot.
 
-\subsection{Provisional Visual-Bug Categories}
-The initial codebook distinguishes rendering faults, animation faults, camera faults, spatial or collision faults, and other visual faults. One primary category represents the dominant reported symptom. A collision error is included only when visibly demonstrated. If multiple categories apply, the reviewer selects the dominant symptom and records the others in notes. Other visual faults require an explanation. This codebook may be refined during the review pilot, then must be versioned and frozen before category-specific model results are inspected.
+\subsection{Evaluation}
+The global pool contains all 41 distinct recordings. A secondary pool contains only videos from the query's repository. We rerun retrieval over the expanded frozen subset, reusing cached frame embeddings for unchanged files. Both scenarios use identical visual representations across text conditions.
 
-\section{Collection Pilot}
-Table~\ref{tab:pilot} summarizes the documented run dated 21 October 2026. All six repositories reached the requested ten matching issues, rather than exhausting their issue histories. The run directories contain overlapping collection variants and must not be summed.
-\begin{table}[ht]
-\centering
-\caption{Collection observations; these are not retrieval results.}
-\label{tab:pilot}
-\begin{tabular}{lr}
-\toprule Measure & Count\\\midrule
-Repositories scanned & 6\\
-Issues fully processed & 60\\
-Comments processed & 273\\
-Distinct issues with possible videos & 47\\
-Candidate issue--video pairs & 67\\
-Pairs with filename/host/MIME video evidence & 51\\
-Pairs with uncertain media type & 16\\
-Automatically validated pairs & 0\\
+For issue $q$, let $G_q$ be its relevant videos and $T_k(q)$ its first $k$ ranked results. We report
+\begin{equation}\mathrm{Recall@}k=\frac{1}{|Q|}\sum_{q\in Q}\frac{|G_q\cap T_k(q)|}{|G_q|},\end{equation}
+\begin{equation}\mathrm{MRR}=\frac{1}{|Q|}\sum_{q\in Q}\frac{1}{r_q},\end{equation}
+where $r_q$ is the first relevant rank. Each issue contributes once, including issues with several recordings. Recall@1 can consequently differ from the fraction of queries whose first result is relevant. Under uniform random ranking of the global pool, expected Recall@1 is $1/41=0.0244$ and expected Recall@5 is $5/41=0.1220$.
+
+Categories cover rendering, animation, camera, spatial/collision, and other visual symptoms. Original assignments are retained; new assignments were inferred from report symptoms before evaluation. Categories lack separate human verification. All comparisons are exploratory, without a held-out test set.
+
+\section{Results}
+\subsection{RQ1 and RQ2}
+Cleaned descriptions achieve the largest baseline Recall@1 (.257), Recall@5 (.622), and MRR (.436), as shown in Table~\ref{tab:global}. Their Recall@5 exceeds titles by 9.5 percentage points; the structured-text gain is 8.1 points.
+
+\begin{table}[t]\centering
+\caption{Global retrieval over 41 videos and 37 issue queries.}\label{tab:global}
+\begin{tabular}{lrrr}\toprule Text & Recall@1 & Recall@5 & MRR\\\midrule
+Title & 0.216 & 0.527 & 0.375\\
+Cleaned description & 0.257 & 0.622 & 0.436\\
+Structured description & 0.203 & 0.608 & 0.390\\
+Random expectation & .024 & .122 & ---\\\bottomrule
+\end{tabular}\end{table}
+
+Within-repository retrieval yields Recall@1/Recall@5/MRR of 0.446/0.892/0.665 for titles, 0.486/0.946/0.688 for cleaned descriptions, and 0.419/0.946/0.665 for structured descriptions. These results depend on pools containing 1--12 recordings. Eleven repositories contain at most five recordings, making Recall@5 automatically one. Three of these pools contain just one recording, so retrieval cannot distinguish alternatives there.
+
+For global retrieval, complete-text chunking produces Recall@1/Recall@5/MRR of 0.230/0.689/0.440 for cleaned descriptions and 0.162/0.595/0.350 for structured descriptions. The comparison retains the same image embeddings and relevance associations. Its maximum-chunk aggregation is a follow-up exploratory condition.
+
+A descriptive sensitivity check removes the full 58-minute NetHack recording and its issue, then rebuilds ranks for the remaining 36 queries and 40 videos. Global Recall@5 becomes .514 for titles, .639 for cleaned descriptions, and .625 for structured descriptions. Cleaned-text chunking yields .681. Because this restriction changes both the query set and the pool, it does not isolate a causal effect of video duration. The main text-representation comparison remains similar.
+
+\subsection{RQ3}
+Table~\ref{tab:categories} groups structured-text results by symptom. Other visual faults and rendering dominate. Animation and camera have only two and one issues. Category differences may reflect game composition, and these small groups cannot establish relative difficulty.
+
+\begin{table}[t]\centering
+\caption{Global structured-text results by inferred category.}\label{tab:categories}
+\begin{tabular}{lrrrr}\toprule Category & Issues & R@1 & R@5 & MRR\\\midrule
+animation & 2 & 0.000 & 1.000 & 0.333\\
+camera & 1 & 0.000 & 1.000 & 0.333\\
+other visual & 20 & 0.200 & 0.475 & 0.372\\
+rendering & 10 & 0.300 & 0.700 & 0.450\\
+spatial collision & 4 & 0.125 & 0.750 & 0.371\\
 \bottomrule
-\end{tabular}
-\end{table}
-The candidate pool includes Wesnoth, AzerothCore, OpenRCT2, Cataclysm-DDA, osu!, and Lichess. Inclusion in this table does not establish that every repository or recording meets the gameplay scope. In particular, interface-only or server-related examples need review. At preparation of this draft, the pilot's manual validity fields were blank. Therefore 67 must not be reported as the final dataset size.
-
-\section{Planned Retrieval Evaluation}
-\subsection{Dataset Freeze and Candidate Pools}
-After review, a versioned manifest will contain confirmed pairs, the codebook version, collection provenance, and recording identifiers. A held-out development subset will be used only if configuration choices are compared; reports used for those choices will not contribute to final performance estimates. Duplicate recordings and reports about the same bug should be grouped during any split.
-
-The primary pool for a query will contain distinct reviewed recordings from the same game. This limits the usefulness of merely identifying the game. Games with fewer than two distinct recordings do not yield a meaningful ranking task and will be reported separately. Cross-game retrieval will be an additional scenario with its pool size reported. Every tested text variant uses identical queries, pools, model weights, frame samples, and scoring rules.
-
-An attached recording confirmed by a reviewer is a known relevant item. All confirmed recordings for an issue form its positive set. Other recordings may depict the same bug without being attached to that issue; attachment-based labels are not exhaustive semantic relevance judgments. Suspected duplicate faults and high-ranked apparent alternatives will be reviewed without changing labels selectively to favor a method. The final evaluation must describe the coverage of these relevance judgments.
-
-\subsection{Text and Visual Representations}
-The initial planned model is pretrained CLIP ViT-B/32, used without fine-tuning. Sixteen frames will be sampled uniformly over each accessible recording's duration, encoded, averaged, and normalized. A query's normalized text vector will be compared with recording vectors using cosine similarity. The executed study must record the exact model revision, tokenizer, preprocessing, decoder versions, frame timestamps, handling of short recordings, and any failures. These choices are a proposed baseline, not an implemented result.
-
-RQ2 compares (a) the issue title, (b) title plus cleaned description, and (c) title plus extracted problem, reproduction, expected-behavior, and actual-behavior sections. Missing sections remain missing. Reports are not rewritten using knowledge from the recording. Attachment URLs, attachment identifiers, logs and template boilerplate are removed according to a documented deterministic rule. The model's fixed token limit and the truncation rule must be reported for every variant, including how many reports were truncated. If development observations change these choices, that change will be recorded before the evaluation manifest is frozen.
-
-\subsection{Measures and RQ Mapping}
-For query $q$, let $G_q$ denote its known relevant recordings and $T_k(q)$ its top-$k$ retrieved items. We will report
-\begin{equation}
-\mathrm{Recall@}k=\frac{1}{|Q|}\sum_{q\in Q}\frac{|G_q\cap T_k(q)|}{|G_q|},\qquad
-\mathrm{MRR}=\frac{1}{|Q|}\sum_{q\in Q}\frac{1}{r_q},
-\end{equation}
-where $r_q$ is the first relevant rank. Recall@1 and Recall@5 will be reported with the pool sizes; Hit@k may additionally show whether any relevant recording was retrieved. For a single positive per query, Recall@k and Hit@k coincide. Random rankings with recorded seeds will provide a reference baseline.
-
-RQ1 uses the baseline text representation and the primary pool. RQ2 compares representations on the same queries and reports paired score differences. RQ3 uses the same fixed configuration and groups query-level results by the manually assigned primary category. Counts of queries, unique recordings, and games accompany every result. Small category samples will be reported descriptively, without claiming reliable general differences. Where sample sizes permit, uncertainty will be estimated with a documented resampling procedure that accounts for reports grouped by game or bug, rather than treating repeated pairs as independent queries.
+\end{tabular}\end{table}
 
 \section{Threats to Validity}
-Discovery topics, popularity filters, media search terms and repository limits introduce selection bias. The current mp4 query can miss opaque attachments with no matching filename or text. Deleted videos, inaccessible hosts, language differences, and metadata failures affect coverage. Manual correspondence and category judgments can be subjective, particularly with a single reviewer.
+Search terms, collection limits, and attachment accessibility introduce selection bias. One reviewer assessed correspondence, while categories have no separate human verification. Source-context exclusions expose possible review errors. Attachment associations may omit other relevant videos. Shared recordings, related faults, and repository visual styles create dependence between queries, so the descriptive differences have no confirmatory significance interpretation.
 
-Known attachment retrieval measures recovery of recorded associations, not proof that a model understands the cause of a bug. Image-based frame aggregation can miss temporal behavior and short events. Game appearance, HUD text, report boilerplate and truncation may affect matching. The within-game evaluation and controlled text comparison address some of these concerns but do not eliminate them. Uneven category and game distributions restrict generalization. Software licensing does not automatically establish permission to redistribute recordings; reproducibility artifacts should retain provenance and distinguish metadata from redistributable media.
+Isolated frames omit action order, inputs, and causal context. One-second sampling may miss brief symptoms, while maximum scoring can favor longer recordings and texts with more chunks. The NetHack screencast contributes 3,492 of 4,880 frames. CLIP may use broad game appearance or interface text, and truncation can remove the decisive symptom. Generalization beyond this frozen model and sample requires further evaluation.
 
-\section{Current Status and Remaining Work}
-The collector, persistent review workflow, and candidate pilot support the planned study. Manual review, a frozen evaluation manifest, media preprocessing, and CLIP retrieval experiments remain to be completed. Results for RQ1--RQ3 will be added only after those experiments are executed. This draft provides a basis for consultation and records the decisions needed to turn candidate collection into an evaluation.
+Manifests retain source snapshots, model and media hashes, timestamps, text policy, and rankings. Public links may disappear. Source-code licensing and video redistribution rights require separate consideration.
+
+\section{Conclusion}
+On 41 videos associated with 37 issues, cleaned descriptions improve baseline Recall@5 from .527 to .622. Complete-text chunking reaches .689 in an exploratory follow-up. Sparse categories and correlated reports limit broader conclusions. More balanced data, independent category review, and temporal representations would strengthen evaluation. Code and protocol are available in the project repository.\footnote{\url{https://github.com/blvan/game-bug-video-retrieval}}
+
 \bibliographystyle{IEEEtran}
 \bibliography{references}
 \end{document}

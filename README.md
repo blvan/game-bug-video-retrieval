@@ -55,11 +55,9 @@ The `data/` directory is ignored by Git. Back up review work, downloaded videos 
 
 ## Retrieval pilot
 
-The local pilot contains 30 accepted pairs from 25 issues across six repositories. Ratings were made by AI assistants, with independent AI checks. Human validation remains outstanding.
+One reviewer assessed 52 issue/video pairs and accepted 47. Source-context checks excluded four comparison, fixed-behavior or feature demonstrations, and one recording could not be downloaded. The expanded evaluation contains 42 issue/video associations, 41 distinct recordings, 37 issues and 13 repositories. One recording is linked from two different issues.
 
-OpenAI CLIP ViT-B/32 was evaluated on 30 videos and 1191 sampled frames. On the complete pool, Recall@5 was 54% for titles and 68% for both longer text variants. Splitting long text into chunks gave 66% and 62%. Expected random Recall@5 was 16.7%.
-
-These are exploratory results from a small, uneven sample. Some queries were truncated, and several videos belong to the same issue. The conservative sensitivity subset contains 23 issues and 27 videos.
+With OpenAI CLIP ViT-B/32, global Recall@5 was 52.7% using titles, 62.2% using cleaned descriptions and 60.8% using structured descriptions. Expected random Recall@5 is 12.2%. Rankings and manifests are saved in `data/experiments/expanded-truncate/` and `expanded-chunks/`. This is an exploratory, uneven sample. The 58-minute NetHack recording and small within-game pools affect interpretation. Category assignments have not been independently human-verified.
 
 Experiment scripts require Python 3.11+, optional dependencies in `requirements-clip.txt`, FFmpeg and the reviewed local data. Follow the [run guide](docs/run-clip-pilot.md) for installation and commands.
 
@@ -67,7 +65,9 @@ Experiment scripts require Python 3.11+, optional dependencies in `requirements-
 - [Experiment protocol](docs/experiment-protocol.md)
 - [Text comparison and error analysis](docs/clip-followup.md)
 - [Sensitivity analysis and confidence intervals](docs/clip-robustness.md)
-- [Working article](paper/README.md)
+- [Conference paper](paper/README.md) · [PDF](paper/article.pdf)
+- [PowerPoint presentation](presentation/game-bug-video-retrieval.pptx)
+- [Published evaluation results](results/README.md)
 
 ## Tests
 

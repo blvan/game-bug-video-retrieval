@@ -1,0 +1,36 @@
+% Shared style; all research content remains in main.tex and categories.tex.
+\usepackage{tikz}
+\definecolor{Ink}{HTML}{21333B}
+\definecolor{Muted}{HTML}{56686C}
+\definecolor{Accent}{HTML}{006C67}
+\definecolor{Gold}{HTML}{B07724}
+\definecolor{Paper}{HTML}{FAFAF7}
+\definecolor{Soft}{HTML}{E8F0EC}
+\setbeamercolor{normal text}{fg=Ink,bg=Paper}
+\setbeamercolor{structure}{fg=Accent}
+\setbeamercolor{frametitle}{fg=Ink,bg=Paper}
+\setbeamercolor{block title}{fg=Accent,bg=Soft}
+\setbeamercolor{block body}{fg=Ink,bg=Soft}
+\setbeamercolor{alerted text}{fg=Accent}
+\setbeamerfont{frametitle}{size=\Large,series=\bfseries}
+\setbeamerfont{block title}{size=\normalsize,series=\bfseries}
+\setbeamersize{text margin left=10mm,text margin right=10mm}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{itemize item}{\raisebox{.2ex}{\scriptsize\textbullet}}
+\setbeamertemplate{frametitle}{%
+\vspace{4mm}{\scriptsize\color{Accent}\MakeUppercase{\insertsectionhead}\par}
+\vspace{1.5mm}{\usebeamerfont{frametitle}\insertframetitle\par}
+\vspace{2mm}{\color{Accent}\rule{12mm}{1pt}}\vspace{1mm}}
+\setbeamertemplate{footline}{%
+\begin{beamercolorbox}[wd=\paperwidth,ht=6mm,dp=2mm,leftskip=10mm,rightskip=10mm]{normal text}
+\color{Muted}\scriptsize I. Demchenko\enspace /\enspace ESS · variant B
+\hfill\insertframenumber\enspace /\enspace\inserttotalframenumber
+\end{beamercolorbox}}
+\addtobeamertemplate{itemize/enumerate body begin}{\setlength{\itemsep}{2.5mm}}{}
+\newcommand{\takeaway}[1]{\par\medskip{\color{Accent}\rule{\linewidth}{.4pt}}\par\smallskip{\small\bfseries #1}\par}
+\newcommand{\stat}[2]{{\color{Accent}\fontsize{32}{36}\selectfont\bfseries #1}\par\smallskip{\small #2}}
+\newcommand{\resultbar}[4]{%
+\node[anchor=east,font=\small,text=Ink] at (0,#1) {#2};
+\fill[Soft] (.15,#1-.16) rectangle (6.15,#1+.16);
+\fill[#4] (.15,#1-.16) rectangle ({.15+6*#3/100},#1+.16);
+\node[anchor=west,font=\small\bfseries,text=Ink] at (6.3,#1) {\pgfmathprintnumber[fixed,precision=1,use comma]{#3}\%};}

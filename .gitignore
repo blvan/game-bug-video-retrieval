@@ -43,7 +43,7 @@ paper/*.bcf
 paper/*.run.xml
 
 # Temporary spreadsheet locks and incomplete saves
-~$*.xlsx
+~$*
 .~lock.*#
 *.sync.lock
 .review-*.xlsx

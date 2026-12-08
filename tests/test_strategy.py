@@ -285,3 +285,17 @@ class DiscoveryTests(unittest.TestCase):
         discover(Client(), s, args, lambda: None)
         self.assertEqual(list(s['repositories']), ['a/game'])
         self.assertIn('directory:directory/list/README.md', s['repositories']['a/game']['discovery_sources'])
+
+
+class SearchRepositoryUnavailableTests(unittest.TestCase):
+    def test_only_specific_search_validation_error_is_skippable(self):
+        from scripts.collect_candidates import unavailable_search_repository
+        def error(code, detail):
+            return HTTPError('https://api.github.com/search/issues', code, 'error', {},
+                             io.BytesIO(json.dumps(detail).encode()))
+        self.assertTrue(unavailable_search_repository(error(422, {'errors': [{
+            'resource': 'Search', 'message': 'The listed users and repositories cannot be searched either because the resources do not exist or you do not have permission to view them.'}]})))
+        self.assertFalse(unavailable_search_repository(error(422, {'errors': [{
+            'resource': 'Search', 'message': 'Unsupported query syntax'}]})))
+        self.assertFalse(unavailable_search_repository(error(403, {})))
+        self.assertFalse(unavailable_search_repository(error(422, {'errors': ['invalid']})))

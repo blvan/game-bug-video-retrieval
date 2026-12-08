@@ -1,31 +1,17 @@
-# Working article
+# Article
 
-English working draft for Variant B, keeping the three research questions provided by Ivan on 28 October 2026. Collection observations are measured; the CLIP evaluation is explicitly planned. Read and revise the draft before submission. No model results or manual validations have been invented.
+English Variant B article using IEEEtran v1.8b in conference A4 mode. The upstream class was obtained from CTAN and retains its original license notices. The instructor supplied the IEEE conference template page at https://www.ieee.org/conferences/publishing/templates.
 
-## Template provenance
+The expanded evaluation contains 42 issue–video associations, 41 distinct recordings, and 37 issues across 13 repositories. One human reviewer marked 47 of 52 inspected pairs yes. A source-context audit then excluded four comparison, feature, or fixed-behavior clips. Another accepted attachment was unavailable. Five uncertain decisions remain outside the experiment. Two OpenCMR2 reports share the same recording, counted once in the pool and relevant to both queries.
 
-The class and bibliography style are copied unchanged from the TUKE FEI EEI 2026 article template:
+The evaluated data and separate exclusion ledger are in `data/expanded/`. Metrics, complete rankings, frame timestamps and token counts are in `data/experiments/expanded-truncate/` and `data/experiments/expanded-chunks/`. These generated files are local and ignored by Git. The original 27-video evaluation remains preserved as an earlier pilot.
 
-- https://eei.fei.tuke.sk/for-authors/
-- https://eei.fei.tuke.sk/wp-content/uploads/2026/05/LaTeX_template.zip
-- Downloaded 2026-10-28. The old 2024 archive linked by the KPI page returned 404.
-
-The template uses IEEEtran with `journal,a4paper,onecolumn`. The publisher's 5–8-page rule concerns EEI submissions; the supplied ESS course text does not prescribe that limit or require submission to EEI. The draft uses the layout for this course article. Original class/style copyright and license notices remain in those files. No submission to an external conference or journal is performed.
-
-## Compile in WSL / VS Code
+Build from this directory with:
 
 ```bash
-cd paper
-latexmk -pdf -interaction=nonstopmode -halt-on-error -outdir=build main.tex
+latexmk -pdf -interaction=nonstopmode -halt-on-error main.tex
 ```
 
-Open `paper/main.tex` with LaTeX Workshop if installed. The PDF is `paper/build/main.pdf`; `.latexmkrc` directs builds there. `latexmk -c -outdir=build main.tex` removes temporary build files. The source and bibliography belong in Git; generated files are ignored.
+The published three-page PDF is [article.pdf](article.pdf). A fresh build produces `build/main.pdf`. The local `.latexmkrc` selects that output directory. Generated build files remain ignored by Git. The source, bibliography, class, and bibliography style belong in Git.
 
-## Before the final article
-
-- Confirm scope, codebook, text variants, candidate pools and evaluation protocol with the instructor.
-- Complete and freeze manual review; replace candidate counts with a clearly distinguished reviewed dataset summary.
-- Implement and execute CLIP preprocessing and retrieval. Record actual versions, settings, failures and outcomes.
-- Replace planned evaluation language with the executed procedure and answer RQ1–RQ3 using measured results.
-- Expand related work. Check `docs/literature-notes.md` for current evidence and lookup limits.
-- Describe AI assistance according to the course/instructor's requirements. This draft and tooling were prepared with Codex assistance; scientific interpretation and final authorship require Ivan's review.
+The study is exploratory. Its small, uneven sample, one human reviewer, inferred symptom categories and correlated reports restrict generalization. The article reports methods, measured results for RQ1–RQ3, and threats to validity. The 58-minute NetHack recording follows the same sampling policy as short attachments and is explicitly discussed as a source of length bias.

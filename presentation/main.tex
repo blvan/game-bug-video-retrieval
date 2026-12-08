@@ -1,0 +1,181 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[slovak]{babel}
+\usepackage{lmodern}
+\usepackage{booktabs}
+\input{theme.tex}
+\title[Bug reporty a herné videá]{From Bug Reports to Gameplay Videos}
+\subtitle{Evaluating CLIP-Based Retrieval in Open-Source Game Repositories}
+\author{Ivan Demchenko}
+\institute{Technická univerzita v Košiciach, FEI\\ESS — variant B}
+\date{}
+\begin{document}
+\begin{frame}[plain]
+\vspace{4mm}
+{\small\color{Accent}\bfseries VÝSKUM SOFTVÉROVÝCH REPOZITÁROV}\par
+\vspace{7mm}
+{\fontsize{29}{33}\selectfont\bfseries From Bug Reports\\to Gameplay Videos\par}
+\vspace{4mm}
+{\large Evaluating CLIP-Based Retrieval\\in Open-Source Game Repositories\par}
+\vspace{7mm}
+{\color{Accent}\rule{22mm}{1.2pt}}\par\medskip
+Ivan Demchenko\par
+{\small\color{Muted}Technická univerzita v Košiciach · FEI\\ESS — variant B}
+\vfill
+{\small\color{Muted}37 hlásení\quad /\quad 41 videí\quad /\quad 13 repozitárov}
+\vspace{5mm}
+\end{frame}
+
+\section{Úvod a motivácia}
+\begin{frame}{Dokáže text chyby nájsť správne herné video?}
+\begin{itemize}
+\item Vo Wesnothe hráč nahlásil, že pri útoku zmizne obrázok jednotky. K hláseniu pripojil video.
+\item Ak máme iba text hlásenia, na ktoré miesto medzi 41 nahrávkami zaradí CLIP toto video?
+\item Model porovná text s jednotlivými snímkami. Pri krátkej animácii záleží aj na tom, či vzorkovaná snímka zachytí chybu.
+\end{itemize}
+\vfill\footnotesize \href{https://github.com/wesnoth/wesnoth/issues/6960}{Wesnoth, hlásenie \#6960} \quad Radford et al., Learning Transferable Visual Models From Natural Language Supervision, ICML 2021.
+\end{frame}
+
+\section{Výskumné otázky}
+\begin{frame}{Tri otázky, jeden experiment}
+\begin{block}{RQ1 · Presnosť}
+Ako presne dokáže CLIP nájsť správne herné video podľa textu reálneho bug reportu?
+\end{block}
+\begin{block}{RQ2 · Text}
+Ako ovplyvňuje textová reprezentácia reportu úspešnosť vyhľadávania?
+\end{block}
+\begin{block}{RQ3 · Kategórie}
+Ako sa úspešnosť líši medzi kategóriami vizuálnych chýb?
+\end{block}
+\end{frame}
+
+\section{Metóda}
+\begin{frame}{Od GitHub issue k overenej dvojici}
+\centering
+{\small\color{Accent}\bfseries Repozitáre\enspace$\rightarrow$\enspace Issue a komentáre\enspace$\rightarrow$\enspace Videá\enspace$\rightarrow$\enspace Kontrola}
+\par\vspace{6mm}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{.29\textwidth}\centering\stat{37}{hlásení}\end{column}
+\begin{column}{.29\textwidth}\centering\stat{41}{rôznych videí}\end{column}
+\begin{column}{.29\textwidth}\centering\stat{13}{repozitárov}\end{column}
+\end{columns}
+\vspace{5mm}\raggedright
+\small Z 52 kontrolovaných dvojíc bolo 47 potvrdených človekom. Audit kontextu vyradil štyri ukážky očakávaného alebo opraveného správania; jedna nahrávka bola nedostupná.
+\takeaway{42 asociácií: jedno video môže patriť k viacerým hláseniam.}
+\end{frame}
+
+\begin{frame}{Vyhľadávanie pomocou CLIP}
+\begin{itemize}
+\item Predtrénovaný \textbf{CLIP ViT-B/32}, váhy OpenAI, bez dotrénovania.
+\item Jedna snímka za sekundu vrátane času 0, spolu 4\,880 snímok. Normalizované reprezentácie textu a snímok.
+\item Skóre videa je maximum kosínovej podobnosti textu so snímkami.
+\item Tri textové varianty — titulok, titulok s očisteným opisom, titulok so štruktúrovaným opisom.
+\item Základný variant používa prvých 75 obsahových tokenov a dva špeciálne tokeny.
+\item Pri očistenom opise sa skrátilo 25 z 37 dopytov, pri štruktúrovanom 19.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Ako meriame výsledok}
+\begin{itemize}
+\item Jeden dopyt zodpovedá jednému issue. Viac jeho videí tvorí množinu relevantných výsledkov.
+\item \textbf{Recall@k} meria podiel relevantných videí v prvých $k$ výsledkoch.
+\item \textbf{MRR} je priemer prevráteného poradia prvého relevantného videa.
+\item Priemer počítame za \textbf{37 hlásení}, každé s rovnakou váhou.
+\item Vyhodnocujeme spoločný súbor 41 videí a samostatne videá z rovnakej hry.
+\end{itemize}
+\end{frame}
+
+\section{Výsledky}
+\begin{frame}{RQ1 a RQ2 · Očistený opis pomáha}
+\centering
+\begin{tikzpicture}[x=1cm,y=.75cm]
+\node[anchor=west,font=\scriptsize,text=Muted] at (-3,2.9) {Recall@5 · spoločný súbor 41 videí · základný variant};
+\resultbar{2.1}{Titulok}{52.7}{Muted}
+\resultbar{1.35}{Očistený opis}{62.2}{Accent}
+\resultbar{.6}{Štruktúrovaný opis}{60.8}{Gold}
+\node[anchor=east,font=\scriptsize,text=Muted] at (0,-.15) {Náhodné poradie};
+\draw[Muted,dashed] (.15,-.15)--(.882,-.15);
+\node[anchor=west,font=\scriptsize,text=Muted] at (1.05,-.15) {12,2\% očakávaný Recall@5};
+\end{tikzpicture}
+\par\medskip\small
+\begin{tabular}{lrrr}
+\toprule
+ & Titulok & Očistený opis & Štruktúrovaný opis\\
+\midrule
+Recall@1 & 21,6\% & 25,7\% & 20,3\%\\
+MRR & 0,375 & 0,436 & 0,390\\
+\bottomrule
+\end{tabular}
+\takeaway{Očistený opis: +9,5 percentuálneho bodu Recall@5 oproti titulku.}
+\end{frame}
+
+\begin{frame}{Menší súbor kandidátov mení náročnosť}
+\centering
+\begin{tabular}{lrrr}
+\toprule
+Videá z rovnakej hry & Recall@1 & Recall@5 & MRR\\
+\midrule
+Titulok & 44,6\% & 89,2\% & 0,665\\
+Titulok + očistený opis & 48,6\% & 94,6\% & 0,688\\
+Titulok + štruktúrovaný opis & 41,9\% & 94,6\% & 0,665\\
+\bottomrule
+\end{tabular}
+\medskip
+\begin{itemize}
+\item V malej skupine do piatich videí dosiahne Recall@5 automaticky 100\%.
+\item Rozdelenie do blokov dosiahlo globálny Recall@5 68,9\% a 59,5\% pre očistený a štruktúrovaný text.
+\item 11 z 13 repozitárov obsahuje najviac päť videí.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{RQ3 — kategórie vizuálnych chýb}
+\input{categories.tex}
+\end{frame}
+
+\begin{frame}{Kontrola vplyvu dlhej nahrávky}
+\begin{itemize}
+\item NetHack tvorí 3\,492 zo 4\,880 snímok. Pri maximálnom skóre má dlhá nahrávka viac príležitostí na vysokú podobnosť.
+\item Po odstránení tohto hlásenia a videa zostáva 36 hlásení a 40 videí.
+\item Recall@5 je 51,4\% pre titulok, 63,9\% pre očistený opis a 62,5\% pre štruktúrovaný opis.
+\item Mení sa aj zloženie dopytov a videí. Výsledok preto opisuje citlivosť na výber dát.
+\end{itemize}
+\end{frame}
+
+\section{Ohrozenia validity}
+\begin{frame}{Čo obmedzuje interpretáciu výsledkov}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{.47\textwidth}
+\textbf{Dáta a posudzovanie}
+\begin{itemize}
+\item Malá účelová vzorka; nerovnomerné hry a kategórie.
+\item Dvojice potvrdil jeden človek. Kategórie nemajú nezávislé ľudské overenie.
+\item Zdieľané videá a súvisiace hlásenia obmedzujú nezávislosť.
+\end{itemize}
+\end{column}
+\begin{column}{.47\textwidth}
+\textbf{Model a vyhodnotenie}
+\begin{itemize}
+\item Iné video môže tiež ukazovať relevantnú chybu.
+\item Maximum zvýhodňuje dĺžku; 1 snímka/s môže minúť prejav chyby.
+\item Skracovanie textu; bloky skúmané dodatočne.
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+\section{Záver}
+\begin{frame}{Opis pomáha, širšie overenie ešte treba}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{.47\textwidth}\stat{62,2\%}{Recall@5 · očistený opis, základ}\end{column}
+\begin{column}{.47\textwidth}\stat{68,9\%}{Recall@5 · očistený opis po blokoch}\end{column}
+\end{columns}
+\vspace{5mm}
+\begin{itemize}
+\item Reprodukovateľný postup od zberu reportov po zoradenie videí a metriky.
+\item Rovnaký súbor: 37 hlásení a 41 videí.
+\item Kategórie opisujú malý pilot. Ďalší krok: viac nezávisle posúdených reportov.
+\end{itemize}
+\vfill\small\color{Accent}\url{https://github.com/blvan/game-bug-video-retrieval}
+\end{frame}
+\end{document}
