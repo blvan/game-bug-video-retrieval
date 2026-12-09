@@ -171,7 +171,7 @@ link.text_frame.paragraphs[0].runs[0].hyperlink.address='https://github.com/blva
 prs.core_properties.title='From Bug Reports to Gameplay Videos'
 prs.core_properties.author='Ivan Demchenko'
 prs.core_properties.subject='ESS — variant B'
-output=ROOT/'game-bug-video-retrieval.pptx'
+output=ROOT/'game-bug-video-retrieval-legacy.pptx'
 prs.save(output)
 # Round-trip check: all content is native editable shapes; one native chart.
 check=Presentation(output)

@@ -1,6 +1,10 @@
-# Expanded evaluation
+# Evaluation results
 
-Frozen results used by the article and presentation: 42 issue/video associations, 41 distinct recordings, 37 issues and 13 repositories.
+The [final evaluation](maximum-300s/) uses a 300-second inclusive limit per original video. It contains 40 issue/video associations, 39 distinct recordings, 35 issues and 13 repositories. The duration audit records the source durations and two exclusions. Both text modes were recalculated with the same model and frame sampling.
+
+## Earlier evaluation
+
+Frozen results before duration filtering: 42 issue/video associations, 41 distinct recordings, 37 issues and 13 repositories.
 
 - `expanded/pairs.csv`: public issue/video references and video hashes; category assignments have not been independently human-verified.
 - `expanded/scope_review.json`: inclusion/exclusion audit for the additional review queue, preserving human decisions separately from the source-context audit.

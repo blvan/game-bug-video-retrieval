@@ -55,9 +55,9 @@ The `data/` directory is ignored by Git. Back up review work, downloaded videos 
 
 ## Retrieval pilot
 
-One reviewer assessed 52 issue/video pairs and accepted 47. Source-context checks excluded four comparison, fixed-behavior or feature demonstrations, and one recording could not be downloaded. The expanded evaluation contains 42 issue/video associations, 41 distinct recordings, 37 issues and 13 repositories. One recording is linked from two different issues.
+One reviewer assessed 52 issue/video pairs and accepted 47. Source-context and availability checks left 42 associations, 41 distinct recordings and 37 issues. The final evaluation admits recordings up to 300 seconds inclusive. Two recordings and their queries exceeded that scope, leaving **40 associations, 39 recordings and 35 issues across 13 repositories**.
 
-With OpenAI CLIP ViT-B/32, global Recall@5 was 52.7% using titles, 62.2% using cleaned descriptions and 60.8% using structured descriptions. Expected random Recall@5 is 12.2%. Rankings and manifests are saved in `data/experiments/expanded-truncate/` and `expanded-chunks/`. This is an exploratory, uneven sample. The 58-minute NetHack recording and small within-game pools affect interpretation. Category assignments have not been independently human-verified.
+With OpenAI CLIP ViT-B/32, global Recall@5 was 52.9% using titles, 65.7% using cleaned descriptions and 64.3% using structured descriptions. Expected random Recall@5 is 12.8%. Full-text chunking yielded 70.0% for cleaned descriptions. The [final evaluation](results/maximum-300s/) contains the duration audit, metrics and rankings. Earlier results are archived under `results/expanded/`.
 
 Experiment scripts require Python 3.11+, optional dependencies in `requirements-clip.txt`, FFmpeg and the reviewed local data. Follow the [run guide](docs/run-clip-pilot.md) for installation and commands.
 

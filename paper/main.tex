@@ -10,7 +10,7 @@
 \author{\IEEEauthorblockN{Ivan Demchenko}\IEEEauthorblockA{Faculty of Electrical Engineering and Informatics\\Technical University of Ko\v{s}ice, Slovakia}}
 \maketitle
 \begin{abstract}
-We evaluate whether pretrained CLIP can retrieve gameplay recordings from real bug reports. One reviewer assessed 52 issue--video pairs. After source-context and media checks, the dataset contains 42 associations, 41 distinct recordings, and 37 issues from 13 repositories. CLIP ViT-B/32 compares three report representations with frames sampled once per second. Global Recall@5 is .527 for titles, .622 for cleaned descriptions, and .608 for structured descriptions. An exploratory complete-text chunking condition reaches .689 with cleaned descriptions. The small, uneven category groups and correlated reports limit generalization. These results establish an exploratory baseline for retrieving visual evidence of game faults.
+We evaluate whether pretrained CLIP can retrieve gameplay recordings from real bug reports. One reviewer assessed 52 issue--video pairs. After source-context and media checks and a five-minute duration limit, the dataset contains 40 associations, 39 recordings, and 35 issues from 13 repositories. CLIP ViT-B/32 compares three report representations with frames sampled once per second. Global Recall@5 is .529 for titles, .657 for cleaned descriptions, and .643 for structured descriptions. Complete-text chunking reaches .700 with cleaned descriptions. The small, uneven category groups and correlated reports limit generalization. These results establish an exploratory baseline for retrieving visual evidence of game faults.
 
 \end{abstract}
 \begin{IEEEkeywords}
@@ -18,14 +18,14 @@ bug reports, gameplay video, CLIP, information retrieval, repository mining
 \end{IEEEkeywords}
 
 \section{Introduction}
-A Wesnoth player reported that a unit disappeared during its attack animation and attached a recording.\footnote{\url{https://github.com/wesnoth/wesnoth/issues/6960}} For a developer searching earlier reports, a similar-looking battle scene is useful only if it illustrates the relevant symptom. We ask how far the words in a report can guide that search.
+Gameplay bug reports describe problems with movement, combat rules, and rendering. In our dataset, an Acherus teleporter in World of Warcraft returns the character to the same floor, and a Mindustry report describes inconsistent splash damage against a force field.\footnote{\href{https://github.com/azerothcore/azerothcore-wotlk/issues/28183}{AzerothCore issue 28183} and \href{https://github.com/Anuken/Mindustry/issues/12872}{Mindustry issue 12872}.} Outside our dataset, fheroes2 documented a fix for a hero disappearing when attacking monsters standing on a barrier.\footnote{\href{https://github.com/ihhub/fheroes2/wiki/Change-Log}{fheroes2 changelog}.} We study whether a textual bug report can retrieve a gameplay recording that shows the described symptom.
 
 CLIP learns joint image--text representations from paired training data~\cite{radford2021}. We use its frozen encoders to compare reports with video frames. Gameplay faults can involve small changes and actions unfolding over time, which individual frames may miss. We contribute a collection workflow, a reviewed dataset, and a comparison of three report representations across games and within repositories.
 
 \section{Background and Related Work}
 
 
-Tango combines visual and textual information to detect duplicate video-based bug reports~\cite{cooper2021}. Yan et al. study semantic GUI scenes and video alignment for duplicate-report detection~\cite{yan2024}. These studies motivate the use of visual evidence in software maintenance. Our task starts with a textual game issue and retrieves its associated recording from a candidate pool. This setting introduces gameplay scenes, diverse visual styles, and symptoms occupying only a small part of a recording.
+Taesiri et al.~\cite{taesiri2022} used pretrained CLIP to retrieve gameplay videos from natural-language queries on the Reddit GamePhysics dataset. We adapt their frame-based retrieval method to queries derived from real GitHub game issues and evaluate it against the recordings linked to those issues. Tango~\cite{cooper2021} and the work of Yan et al.~\cite{yan2024} instead combine visual and textual evidence to detect duplicate video-based bug reports.
 
 \section{Research Questions}
 \begin{description}
@@ -40,53 +40,51 @@ The Python collector discovers repositories through GitHub topics, keywords, cur
 
 One reviewer assessed accessibility, gameplay or game-interface content, and correspondence with the described bug in two rounds. Of 52 pairs, 47 were marked yes and five uncertain. Source-context checks excluded four accepted pairs showing original-game comparison, a proposed feature, or repaired behavior. One further accepted attachment returned HTTP 404. Original decisions and separate exclusions are retained.
 
-The final dataset has 42 associations, 41 files, and 37 issue queries (Table~\ref{tab:data}). Two OpenCMR2 reports share one recording, which remains relevant to both queries. OpenRCT2 and Wesnoth contribute 19 recordings. Scope includes menus, an educational browser game, text-based NetHack gameplay and wizard-mode reproduction, and AzerothCore gameplay using a proprietary client.
+Following the duration-based screening of Taesiri et al.~\cite{taesiri2022}, we limited original recordings to 300 seconds. They accepted recordings under 60 seconds. We set a higher limit to retain more issue-linked evidence. We introduced the limit after the initial exploratory evaluation and applied it to every recording without trimming. Two videos exceeded it (360.03 s and 3491.30 s), leaving two issues without any eligible recording. The final dataset has 40 associations, 39 files, and 35 issue queries (Table~\ref{tab:data}). Two OpenCMR2 reports share one recording, which remains relevant to both queries. OpenRCT2 and Wesnoth contribute 19 recordings. Scope includes menus, an educational browser game, text-based NetHack gameplay, and AzerothCore gameplay using a proprietary client.
 
 \begin{table}[t]\centering
 \caption{Evaluated subset after source and media checks.}\label{tab:data}
 \begin{tabular}{lrr}\toprule Repository & Issues & Unique videos\\\midrule
-OpenRCT2 & 10 & 12\\ Wesnoth & 6 & 7\\ Cataclysm-DDA & 3 & 3\\ AzerothCore & 2 & 3\\ Mindustry & 2 & 3\\ Ancient Beast & 2 & 2\\ NetHack & 2 & 2\\ OpenCMR2 & 3 & 2\\ osu! & 2 & 2\\ Feudal Tactics & 2 & 2\\ OpenRA & 1 & 1\\ Baghchal & 1 & 1\\ Flexbox Froggy & 1 & 1\\\midrule Total & 37 & 41\\\bottomrule
+OpenRCT2 & 10 & 12\\ Wesnoth & 6 & 7\\ Cataclysm-DDA & 3 & 3\\ AzerothCore & 2 & 3\\ Mindustry & 2 & 3\\ Ancient Beast & 2 & 2\\ NetHack & 1 & 1\\ OpenCMR2 & 3 & 2\\ osu! & 1 & 1\\ Feudal Tactics & 2 & 2\\ OpenRA & 1 & 1\\ Baghchal & 1 & 1\\ Flexbox Froggy & 1 & 1\\\midrule Total & 35 & 39\\\bottomrule
 \end{tabular}\end{table}
 
 \subsection{Representations}
 We use frozen OpenAI CLIP ViT-B/32 through OpenCLIP 4.2.2 with QuickGELU, PyTorch 2.15.0+cpu, and torchvision 0.29.2+cpu. Model weights and image embeddings are shared across text conditions.
 
-The final 41 recordings contribute 4,880 sampled frames. Frames are sampled at integer-second timestamps, including time zero. Image preprocessing follows the selected model. Let $f_{vt}$ be the normalized embedding of frame $t$ in video $v$, and $e_q$ the normalized query embedding. The video score is
+The final 39 recordings contribute 1,027 sampled frames. Frames are sampled at integer-second timestamps, including time zero. Image preprocessing follows the selected model. Let $f_{vt}$ be the normalized embedding of frame $t$ in video $v$, and $e_q$ the normalized query embedding. The video score is
 \begin{equation}s(q,v)=\max_t e_q^\top f_{vt}.\end{equation}
 Videos are ranked by descending score with a stable file-identifier tie break. This aggregation can recover a short visible symptom but favors recordings with more opportunities for a large score.
 
-The text conditions are the title alone, title plus cleaned body, and title plus structured problem, reproduction, expected-behavior, and actual-behavior sections. Cleaning deterministically removes attachment links and template noise. Missing sections remain absent. Ten reports lack all four recognized section types, so their structured representation contains only the title. Additional-context and triage sections are omitted under the fixed cleanup policy, which may remove useful information. Text is truncated to CLIP's 77-token context. The cleaned and structured variants exceed the context limit for 25 and 19 of the 37 queries, respectively. All title-only queries fit.
+The text conditions are the title alone, title plus cleaned body, and title plus structured problem, reproduction, expected-behavior, and actual-behavior sections. Cleaning deterministically removes attachment links and template noise. Missing sections remain absent. Nine reports lack all four recognized section types, so their structured representation contains only the title. Additional-context and triage sections are omitted under the fixed cleanup policy, which may remove useful information. Text is truncated to CLIP's 77-token context. The cleaned and structured variants exceed the context limit for 23 and 18 of the 35 queries, respectively. All title-only queries fit.
 
 An exploratory follow-up splits complete text into disjoint windows of at most 75 content tokens plus start/end tokens, then takes maximum similarity across chunks and frames. This comparison was introduced after the initial pilot.
 
 \subsection{Evaluation}
-The global pool contains all 41 distinct recordings. A secondary pool contains only videos from the query's repository. We rerun retrieval over the expanded frozen subset, reusing cached frame embeddings for unchanged files. Both scenarios use identical visual representations across text conditions.
+The global pool contains all 39 eligible recordings. A secondary pool contains only videos from the query's repository. We reran retrieval on the duration-filtered set with the same model and frame policy, reusing cached embeddings for the retained files. Both scenarios use identical visual representations across text conditions.
 
 For issue $q$, let $G_q$ be its relevant videos and $T_k(q)$ its first $k$ ranked results. We report
 \begin{equation}\mathrm{Recall@}k=\frac{1}{|Q|}\sum_{q\in Q}\frac{|G_q\cap T_k(q)|}{|G_q|},\end{equation}
 \begin{equation}\mathrm{MRR}=\frac{1}{|Q|}\sum_{q\in Q}\frac{1}{r_q},\end{equation}
-where $r_q$ is the first relevant rank. Each issue contributes once, including issues with several recordings. Recall@1 can consequently differ from the fraction of queries whose first result is relevant. Under uniform random ranking of the global pool, expected Recall@1 is $1/41=0.0244$ and expected Recall@5 is $5/41=0.1220$.
+where $r_q$ is the first relevant rank. Each issue contributes once, including issues with several recordings. Recall@1 can consequently differ from the fraction of queries whose first result is relevant. Under uniform random ranking of the global pool, expected Recall@1 is $1/39=0.0256$ and expected Recall@5 is $5/39=0.1282$.
 
 Categories cover rendering, animation, camera, spatial/collision, and other visual symptoms. Original assignments are retained; new assignments were inferred from report symptoms before evaluation. Categories lack separate human verification. All comparisons are exploratory, without a held-out test set.
 
 \section{Results}
 \subsection{RQ1 and RQ2}
-Cleaned descriptions achieve the largest baseline Recall@1 (.257), Recall@5 (.622), and MRR (.436), as shown in Table~\ref{tab:global}. Their Recall@5 exceeds titles by 9.5 percentage points; the structured-text gain is 8.1 points.
+Cleaned descriptions achieve the largest baseline Recall@1 (.243), Recall@5 (.657), and MRR (.435), as shown in Table~\ref{tab:global}. Their Recall@5 exceeds titles by 12.9 percentage points. The structured-text gain is 11.4 points.
 
 \begin{table}[t]\centering
-\caption{Global retrieval over 41 videos and 37 issue queries.}\label{tab:global}
+\caption{Global retrieval over 39 videos and 35 issue queries.}\label{tab:global}
 \begin{tabular}{lrrr}\toprule Text & Recall@1 & Recall@5 & MRR\\\midrule
-Title & 0.216 & 0.527 & 0.375\\
-Cleaned description & 0.257 & 0.622 & 0.436\\
-Structured description & 0.203 & 0.608 & 0.390\\
-Random expectation & .024 & .122 & ---\\\bottomrule
+Title & 0.229 & 0.529 & 0.382\\
+Cleaned description & 0.243 & 0.657 & 0.435\\
+Structured description & 0.214 & 0.643 & 0.401\\
+Random expectation & .026 & .128 & ---\\\bottomrule
 \end{tabular}\end{table}
 
-Within-repository retrieval yields Recall@1/Recall@5/MRR of 0.446/0.892/0.665 for titles, 0.486/0.946/0.688 for cleaned descriptions, and 0.419/0.946/0.665 for structured descriptions. These results depend on pools containing 1--12 recordings. Eleven repositories contain at most five recordings, making Recall@5 automatically one. Three of these pools contain just one recording, so retrieval cannot distinguish alternatives there.
+Within-repository retrieval yields Recall@1/Recall@5/MRR of 0.500/0.886/0.689 for titles, 0.514/0.943/0.699 for cleaned descriptions, and 0.471/0.943/0.689 for structured descriptions. These results depend on pools containing 1--12 recordings. Eleven repositories contain at most five recordings, making Recall@5 automatically one. Five of these pools contain just one recording, so retrieval cannot distinguish alternatives there.
 
-For global retrieval, complete-text chunking produces Recall@1/Recall@5/MRR of 0.230/0.689/0.440 for cleaned descriptions and 0.162/0.595/0.350 for structured descriptions. The comparison retains the same image embeddings and relevance associations. Its maximum-chunk aggregation is a follow-up exploratory condition.
-
-A descriptive sensitivity check removes the full 58-minute NetHack recording and its issue, then rebuilds ranks for the remaining 36 queries and 40 videos. Global Recall@5 becomes .514 for titles, .639 for cleaned descriptions, and .625 for structured descriptions. Cleaned-text chunking yields .681. Because this restriction changes both the query set and the pool, it does not isolate a causal effect of video duration. The main text-representation comparison remains similar.
+For global retrieval, complete-text chunking produces Recall@1/Recall@5/MRR of 0.243/0.700/0.461 for cleaned descriptions and 0.171/0.600/0.360 for structured descriptions. The comparison retains the same image embeddings and relevance associations. Its maximum-chunk aggregation is a follow-up exploratory condition.
 
 \subsection{RQ3}
 Table~\ref{tab:categories} groups structured-text results by symptom. Other visual faults and rendering dominate. Animation and camera have only two and one issues. Category differences may reflect game composition, and these small groups cannot establish relative difficulty.
@@ -96,21 +94,21 @@ Table~\ref{tab:categories} groups structured-text results by symptom. Other visu
 \begin{tabular}{lrrrr}\toprule Category & Issues & R@1 & R@5 & MRR\\\midrule
 animation & 2 & 0.000 & 1.000 & 0.333\\
 camera & 1 & 0.000 & 1.000 & 0.333\\
-other visual & 20 & 0.200 & 0.475 & 0.372\\
-rendering & 10 & 0.300 & 0.700 & 0.450\\
-spatial collision & 4 & 0.125 & 0.750 & 0.371\\
+other visual & 19 & 0.211 & 0.553 & 0.393\\
+rendering & 9 & 0.333 & 0.667 & 0.446\\
+spatial collision & 4 & 0.125 & 0.750 & 0.392\\
 \bottomrule
 \end{tabular}\end{table}
 
 \section{Threats to Validity}
 Search terms, collection limits, and attachment accessibility introduce selection bias. One reviewer assessed correspondence, while categories have no separate human verification. Source-context exclusions expose possible review errors. Attachment associations may omit other relevant videos. Shared recordings, related faults, and repository visual styles create dependence between queries, so the descriptive differences have no confirmatory significance interpretation.
 
-Isolated frames omit action order, inputs, and causal context. One-second sampling may miss brief symptoms, while maximum scoring can favor longer recordings and texts with more chunks. The NetHack screencast contributes 3,492 of 4,880 frames. CLIP may use broad game appearance or interface text, and truncation can remove the decisive symptom. Generalization beyond this frozen model and sample requires further evaluation.
+Isolated frames omit action order, inputs, and causal context. One-second sampling may miss brief symptoms, while maximum scoring can favor longer recordings and texts with more chunks. The five-minute limit reduces this exposure but excludes faults documented only in longer recordings. CLIP may use broad game appearance or interface text, and truncation can remove the decisive symptom. Generalization beyond this frozen model and sample requires further evaluation.
 
 Manifests retain source snapshots, model and media hashes, timestamps, text policy, and rankings. Public links may disappear. Source-code licensing and video redistribution rights require separate consideration.
 
 \section{Conclusion}
-On 41 videos associated with 37 issues, cleaned descriptions improve baseline Recall@5 from .527 to .622. Complete-text chunking reaches .689 in an exploratory follow-up. Sparse categories and correlated reports limit broader conclusions. More balanced data, independent category review, and temporal representations would strengthen evaluation. Code and protocol are available in the project repository.\footnote{\url{https://github.com/blvan/game-bug-video-retrieval}}
+On 39 videos associated with 35 issues, cleaned descriptions improve baseline Recall@5 from .529 to .657. Complete-text chunking reaches .700 in an exploratory follow-up. Sparse categories and correlated reports limit broader conclusions. More balanced data, independent category review, and temporal representations would strengthen evaluation. Code and protocol are available in the project repository.\footnote{\url{https://github.com/blvan/game-bug-video-retrieval}}
 
 \bibliographystyle{IEEEtran}
 \bibliography{references}
